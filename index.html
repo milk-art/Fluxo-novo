@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Fluxo — Aprenda Inglês no Seu Ritmo</title>
+    <!-- Tailwind CSS (Versão estável via CDN otimizada para desenvolvimento) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @custom-variant dark (&:where(.dark, .dark *));
+    </style>
+    </script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (Versão fixa com source map corrigido) -->
+    <script src="https://unpkg.com/lucide@1.0.0/dist/umd/lucide.min.js"></script>
+
+    <!-- Configuração do Firebase do Usuário -->
+    <script>
+        const __firebase_config = JSON.stringify({
+            apiKey: "AIzaSyC0xfBPJJG47pW7OXLuMlDaB2GbREXxCO0",
+            authDomain: "o-fluxo.firebaseapp.com",
+            projectId: "o-fluxo",
+            storageBucket: "o-fluxo.firebasestorage.app",
+            messagingSenderId: "814190345815",
+            appId: "1:814190345815:web:07ca867169d65624c82d12"
+        });
+    </script>
+
+    <style>
+        body {
+            transition: background-color 0.25s ease, color 0.25s ease;
+            -webkit-font-smoothing: antialiased;
+            font-family: 'Inter', sans-serif;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(124, 58, 237, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900 dark:bg-black dark:text-gray-50 min-h-screen flex flex-col selection:bg-purple-600 selection:text-white">
+
+    <!-- Toast / Notificação de Status -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- TELA 1: AUTENTICAÇÃO -->
+    <div id="auth-view" class="min-h-screen flex flex-col justify-between p-6 sm:p-10">
+        <header class="max-w-5xl w-full mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-purple-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+                    F
+                </div>
+                <span class="font-bold text-xl tracking-tight">O Fluxo</span>
+            </div>
+            <button onclick="toggleTheme()" aria-label="Alternar tema" class="p-2.5 rounded-xl border border-gray-200 dark:border-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-900 transition flex items-center gap-2 text-sm font-medium">
+                <i data-lucide="moon" class="w-4 h-4 dark:hidden text-gray-700"></i>
+                <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-purple-400"></i>
+                <span class="hidden sm:inline" id="auth-theme-label">Modo Escuro</span>
+            </button>
+        </header>
+
+        <main class="max-w-md w-full mx-auto my-auto py-8 animate-slide-up">
+            <div class="text-center mb-8">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 mb-4">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Aprendizado sem pressão
+                </span>
+                <h1 class="font-extrabold text-3xl sm:text-4xl tracking-tight mb-3">
+                    Inglês claro, direto e no seu ritmo.
+                </h1>
+                <p class="text-gray-500 dark:text-zinc-400 text-sm sm:text-base">
+                    Crie seu perfil para salvar seus pontos e acompanhar suas atividades na nuvem.
+                </p>
+            </div>
+
+            <div class="bg-gray-50/80 dark:bg-zinc-900/80 border border-gray-200/80 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="grid grid-cols-2 gap-1 p-1 bg-gray-200/60 dark:bg-zinc-950 rounded-xl mb-6">
+                    <button type="button" id="tab-register" onclick="switchAuthMode('register')" class="py-2 text-sm font-semibold rounded-lg bg-white dark:bg-zinc-900 text-gray-900 dark:text-white shadow-sm transition">
+                        Criar Perfil
+                    </button>
+                    <button type="button" id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-sm font-semibold rounded-lg text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white transition">
+                        Já tenho conta
+                    </button>
+                </div>
+
+                <div id="auth-error" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 text-xs sm:text-sm flex items-start gap-2.5">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400"></i>
+                    <span id="auth-error-text">Mensagem de orientação.</span>
+                </div>
+
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                    <div id="field-name-wrapper">
+                        <label for="input-name" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-1.5">
+                            Como quer ser chamado?
+                        </label>
+                        <input type="text" id="input-name" placeholder="Ex: Lucas Silva" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-purple-600 text-sm transition">
+                    </div>
+
+                    <div>
+                        <label for="input-email" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-1.5">
+                            Seu E-mail
+                        </label>
+                        <input type="email" id="input-email" required placeholder="voce@exemplo.com" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-purple-600 text-sm transition">
+                    </div>
+
+                    <div>
+                        <label for="input-password" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-1.5">
+                            Senha (mínimo 6 caracteres)
+                        </label>
+                        <input type="password" id="input-password" required minlength="6" placeholder="••••••" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-purple-600 text-sm transition">
+                    </div>
+
+                    <button type="submit" id="auth-submit-btn" class="w-full py-3.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-[0.99] text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                        <span>Começar a Aprender</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-200 dark:border-zinc-800"></div>
+                    </div>
+                    <div class="relative flex justify-center text-xs">
+                        <span class="px-3 bg-gray-50 dark:bg-zinc-900 text-gray-400">ou acesse rápido</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="handleGuestLogin()" class="w-full py-3 px-4 rounded-xl bg-white dark:bg-zinc-950 hover:bg-gray-100 dark:hover:bg-zinc-900 border border-gray-200 dark:border-zinc-800 text-gray-700 dark:text-zinc-200 font-medium text-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="user-check" class="w-4 h-4 text-purple-600 dark:text-purple-400"></i>
+                    <span>Entrar como Visitante (Salva na Nuvem)</span>
+                </button>
+            </div>
+        </main>
+
+        <footer class="text-center text-xs text-gray-400 dark:text-zinc-500">
+            Zero punições • Feedback construtivo • Progresso salvo automaticamente
+        </footer>
+    </div>
+
+    <!-- TELA 2: PLATAFORMA PRINCIPAL -->
+    <div id="app-view" class="hidden min-h-screen flex-col">
+        <header class="sticky top-0 z-30 bg-white/85 dark:bg-black/85 backdrop-blur-md border-b border-gray-200/80 dark:border-zinc-800/80">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+                <button onclick="navigateToDashboard()" class="flex items-center gap-2.5 text-left focus:outline-none group">
+                    <div class="w-9 h-9 rounded-xl bg-purple-600 group-hover:bg-purple-700 transition flex items-center justify-center text-white font-bold text-lg">
+                        F
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight block leading-none">O Fluxo</span>
+                        <span id="sync-status" class="text-[11px] text-gray-400 dark:text-zinc-500 flex items-center gap-1 mt-0.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Sincronizado
+                        </span>
+                    </div>
+                </button>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div title="Seus pontos acumulados" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200/60 dark:border-purple-800/50 text-purple-700 dark:text-purple-300 font-semibold text-xs sm:text-sm">
+                        <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
+                        <span id="header-points">0</span>
+                        <span class="hidden md:inline text-xs font-medium opacity-80">pts</span>
+                    </div>
+
+                    <div title="Total de atividades concluídas" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-zinc-900 border border-gray-200/70 dark:border-zinc-800 text-gray-700 dark:text-zinc-200 font-semibold text-xs sm:text-sm">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                        <span id="header-activities">0</span>
+                        <span class="hidden md:inline text-xs font-medium text-gray-500 dark:text-zinc-400">atividades</span>
+                    </div>
+
+                    <button onclick="openHelpModal()" title="Guia Gramatical" class="p-2 rounded-xl border border-gray-200 dark:border-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-900 text-gray-600 dark:text-zinc-300 transition">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                    </button>
+
+                    <button onclick="toggleTheme()" title="Alternar tema" class="p-2 rounded-xl border border-gray-200 dark:border-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-900 text-gray-600 dark:text-zinc-300 transition">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-purple-400"></i>
+                    </button>
+
+                    <button onclick="openProfileModal()" title="Seu Perfil" class="w-9 h-9 rounded-xl bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 hover:border-purple-500 flex items-center justify-center font-bold text-sm text-purple-600 dark:text-purple-400 transition">
+                        <span id="header-avatar">U</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <main id="dashboard-section" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 animate-slide-up">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <p class="text-sm font-medium text-purple-600 dark:text-purple-400 mb-1">Bem-vindo de volta</p>
+                    <h1 class="font-extrabold text-2xl sm:text-3xl tracking-tight">
+                        Olá, <span id="dashboard-username">Estudante</span>!
+                    </h1>
+                    <p class="text-gray-500 dark:text-zinc-400 text-sm mt-1">
+                        Escolha um módulo abaixo. Erros não tiram pontos — cada acerto soma na sua jornada.
+                    </p>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-zinc-900 border border-gray-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:min-w-[260px]">
+                    <div class="flex items-center justify-between text-xs font-semibold mb-2">
+                        <span class="text-gray-500 dark:text-zinc-400">Progresso Geral</span>
+                        <span class="text-purple-600 dark:text-purple-400" id="overall-progress-text">0 de 4 módulos</span>
+                    </div>
+                    <div class="w-full h-2 bg-gray-200 dark:bg-zinc-950 rounded-full overflow-hidden">
+                        <div id="overall-progress-bar" class="h-full bg-purple-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="modules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+            <div class="mt-10 p-5 rounded-2xl bg-gray-50 dark:bg-zinc-900 border border-gray-200/70 dark:border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3.5">
+                    <div class="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 shrink-0">
+                        <i data-lucide="keyboard" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-sm">Dica de Agilidade (Atalhos)</h3>
+                        <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
+                            Use as teclas <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-700 font-mono text-[11px]">1</kbd> a <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-700 font-mono text-[11px]">4</kbd> para opções e <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-700 font-mono text-[11px]">Enter</kbd> para confirmar.
+                        </p>
+                    </div>
+                </div>
+                <button onclick="openHelpModal()" class="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline shrink-0">
+                    Ver Guia Gramatical →
+                </button>
+            </div>
+        </main>
+
+        <!-- AMBIENTE DE ESTUDO -->
+        <main id="lesson-section" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-col justify-between animate-slide-up">
+            <div>
+                <div class="flex items-center gap-4 mb-6">
+                    <button onclick="confirmExitLesson()" title="Voltar" class="p-2 rounded-xl border border-gray-200 dark:border-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-900 text-gray-600 dark:text-zinc-300 transition flex items-center gap-1.5 text-xs font-semibold">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Sair</span>
+                    </button>
+
+                    <div class="flex-1">
+                        <div class="flex justify-between text-xs font-medium text-gray-500 dark:text-zinc-400 mb-1.5">
+                            <span id="lesson-module-badge">Módulo 1</span>
+                            <span id="lesson-step-counter">Teoria</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-gray-100 dark:bg-zinc-900 rounded-full overflow-hidden">
+                            <div id="lesson-progress-bar" class="h-full bg-purple-600 rounded-full transition-all duration-300" style="width: 15%"></div>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleQuickHint()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/50 transition flex items-center gap-1.5 text-xs font-semibold">
+                        <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                        <span>Cola Rápida</span>
+                    </button>
+                </div>
+
+                <div id="quick-hint-drawer" class="hidden mb-6 p-4 rounded-2xl bg-purple-50/70 dark:bg-zinc-900 border border-purple-200/70 dark:border-purple-800/40 text-sm animate-slide-up">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-purple-700 dark:text-purple-300 flex items-center gap-1.5 text-xs uppercase tracking-wider">
+                            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> Resumo da Regra
+                        </span>
+                        <button onclick="toggleQuickHint()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white">
+                            <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="quick-hint-content" class="text-gray-700 dark:text-zinc-300 text-xs sm:text-sm leading-relaxed space-y-1.5"></div>
+                </div>
+
+                <!-- TEORIA -->
+                <div id="theory-card" class="bg-gray-50/80 dark:bg-zinc-900 border border-gray-200/80 dark:border-zinc-800 rounded-3xl p-6 sm:p-8">
+                    <span class="inline-block px-3 py-1 rounded-full bg-purple-600 text-white text-xs font-semibold mb-4">
+                        Conceito Essencial
+                    </span>
+                    <h2 id="theory-title" class="font-extrabold text-2xl sm:text-3xl mb-3"></h2>
+                    <p id="theory-intro" class="text-gray-600 dark:text-zinc-300 text-sm sm:text-base leading-relaxed mb-6"></p>
+                    <div id="theory-examples" class="space-y-3 mb-8"></div>
+
+                    <button onclick="startExercises()" class="w-full py-4 px-6 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-sm">
+                        <span>Praticar Agora (5 Atividades)</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- EXERCÍCIO -->
+                <div id="exercise-card" class="hidden">
+                    <div class="mb-2 flex items-center justify-between">
+                        <span id="exercise-type-label" class="text-xs font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400"></span>
+                        <span class="text-xs text-gray-400 dark:text-zinc-500 font-medium">+20 pts ao acertar</span>
+                    </div>
+
+                    <h2 id="exercise-prompt" class="font-bold text-xl sm:text-2xl leading-snug mb-2"></h2>
+                    <p id="exercise-translation" class="text-sm text-gray-500 dark:text-zinc-400 mb-6"></p>
+                    <div id="exercise-input-area" class="space-y-3"></div>
+                </div>
+
+                <!-- CONCLUSÃO -->
+                <div id="completion-card" class="hidden text-center bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl p-8 sm:p-10 animate-slide-up">
+                    <div class="w-16 h-16 rounded-2xl bg-purple-600 text-white flex items-center justify-center mx-auto mb-5 shadow-md">
+                        <i data-lucide="award" class="w-8 h-8"></i>
+                    </div>
+                    <h2 class="font-extrabold text-2xl sm:text-3xl mb-2">Módulo Concluído!</h2>
+                    <p class="text-gray-500 dark:text-zinc-400 text-sm sm:text-base max-w-md mx-auto mb-6">
+                        Excelente ritmo! Seu progresso e seus pontos já foram salvos no banco de dados.
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-8">
+                        <div class="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-gray-200/80 dark:border-zinc-800">
+                            <span class="text-xs text-gray-400 block mb-1">Pontos Ganhos</span>
+                            <span id="summary-points" class="font-extrabold text-2xl text-purple-600 dark:text-purple-400">+150</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-gray-200/80 dark:border-zinc-800">
+                            <span class="text-xs text-gray-400 block mb-1">Atividades Feitas</span>
+                            <span id="summary-activities" class="font-extrabold text-2xl text-emerald-600 dark:text-emerald-400">+5</span>
+                        </div>
+                    </div>
+
+                    <button onclick="navigateToDashboard()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm transition">
+                        Voltar para a Trilha de Módulos
+                    </button>
+                </div>
+            </div>
+
+            <!-- RODAPÉ DE EXERCÍCIO -->
+            <div id="exercise-footer" class="hidden mt-8 pt-5 border-t border-gray-200/80 dark:border-zinc-800">
+                <div id="feedback-banner" class="hidden mb-4 p-4 rounded-2xl border transition-all animate-slide-up">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="p-1.5 rounded-xl shrink-0 mt-0.5"></div>
+                        <div class="flex-1">
+                            <h4 id="feedback-title" class="font-bold text-sm"></h4>
+                            <p id="feedback-explanation" class="text-xs sm:text-sm mt-1 leading-relaxed opacity-90"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                    <button id="btn-retry" onclick="retryCurrentQuestion()" class="hidden px-5 py-3.5 rounded-xl border border-gray-300 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-900 font-semibold text-sm transition">
+                        Tentar Novamente
+                    </button>
+                    <button id="btn-check" onclick="checkAnswer()" disabled class="ml-auto w-full sm:w-auto px-8 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-sm transition shadow-sm">
+                        Verificar Resposta
+                    </button>
+                    <button id="btn-next" onclick="nextQuestion()" class="hidden ml-auto w-full sm:w-auto px-8 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                        <span>Continuar</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL GUIA -->
+    <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl animate-slide-up">
+            <div class="p-6 border-b border-gray-200 dark:border-zinc-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg">Guia Rápido de Gramática</h3>
+                        <p class="text-xs text-gray-500 dark:text-zinc-400">Consulte as regras dos 4 módulos</p>
+                    </div>
+                </div>
+                <button onclick="closeHelpModal()" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-5 text-sm">
+                <div class="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-950 border border-gray-200/70 dark:border-zinc-800">
+                    <h4 class="font-bold text-purple-600 dark:text-purple-400 mb-1">1. Verbo To Be (Ser / Estar)</h4>
+                    <p class="text-xs text-gray-600 dark:text-zinc-300 leading-relaxed"><strong>I am</strong> • <strong>You/We/They are</strong> • <strong>He/She/It is</strong>. Contrações: <em>I'm, You're, He's, She's, We're, They're</em>.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-950 border border-gray-200/70 dark:border-zinc-800">
+                    <h4 class="font-bold text-purple-600 dark:text-purple-400 mb-1">2. Negação e Perguntas</h4>
+                    <p class="text-xs text-gray-600 dark:text-zinc-300 leading-relaxed">Adicione <em>not</em> para negar com To Be e inverta para perguntar. Para outros verbos, use <em>don't / doesn't</em> e <em>Do / Does</em>.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-950 border border-gray-200/70 dark:border-zinc-800">
+                    <h4 class="font-bold text-purple-600 dark:text-purple-400 mb-1">3. Conectivos (Linking Words)</h4>
+                    <p class="text-xs text-gray-600 dark:text-zinc-300 leading-relaxed"><strong>And</strong> (e) • <strong>But</strong> (mas) • <strong>Because</strong> (porque) • <strong>So</strong> (então/por isso).</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-950 border border-gray-200/70 dark:border-zinc-800">
+                    <h4 class="font-bold text-purple-600 dark:text-purple-400 mb-1">4. O Uso do -ING</h4>
+                    <p class="text-xs text-gray-600 dark:text-zinc-300 leading-relaxed">Ações em andamento (To Be + -ing). Terminados em <em>-e</em> perdem o 'e' (<em>making</em>). CVC dobram a última letra (<em>running</em>).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PERFIL -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-md w-full p-6 shadow-xl animate-slide-up">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="font-bold text-lg">Seu Perfil</h3>
+                <button onclick="closeProfileModal()" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-purple-600 text-white font-bold text-2xl flex items-center justify-center" id="modal-avatar">U</div>
+                <div>
+                    <h4 class="font-bold text-base" id="modal-user-name">Usuário</h4>
+                    <p class="text-xs text-gray-500 dark:text-zinc-400" id="modal-user-email">email@exemplo.com</p>
+                    <span class="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">
+                        <i data-lucide="database" class="w-3 h-3"></i> Banco de dados sincronizado
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-zinc-950 border border-gray-200/70 dark:border-zinc-800">
+                    <span class="text-xs text-gray-400 block">Pontuação Total</span>
+                    <span class="font-bold text-xl text-purple-600 dark:text-purple-400" id="modal-points">0 pts</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-zinc-950 border border-gray-200/70 dark:border-zinc-800">
+                    <span class="text-xs text-gray-400 block">Atividades Feitas</span>
+                    <span class="font-bold text-xl" id="modal-activities">0</span>
+                </div>
+            </div>
+
+            <button onclick="handleLogout()" class="w-full py-3 px-4 rounded-xl border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 font-semibold text-sm transition flex items-center justify-center gap-2">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL SAIR LIÇÃO -->
+    <div id="exit-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 shadow-xl animate-slide-up">
+            <h3 class="font-bold text-lg mb-2">Pausar esta lição?</h3>
+            <p class="text-sm text-gray-500 dark:text-zinc-400 mb-6">Os pontos das questões já respondidas nesta sessão já estão salvos.</p>
+            <div class="flex gap-3">
+                <button onclick="closeExitConfirmModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm transition">Continuar</button>
+                <button onclick="executeExitLesson()" class="py-2.5 px-4 rounded-xl border border-gray-200 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-800 font-semibold text-sm transition">Sair</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DA APLICAÇÃO -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const MODULES_DATA = [
+            {
+                id: "mod_to_be",
+                number: 1,
+                title: "Verbo To Be",
+                subtitle: "Am, Is, Are • Identidade e Estados",
+                icon: "user",
+                theory: {
+                    title: "O Verbo To Be (Ser e Estar)",
+                    intro: "Em inglês, o verbo 'To Be' equivale tanto a 'ser' quanto a 'estar'.",
+                    examples: [
+                        { en: "I am a student. (I'm a student.)", pt: "Eu sou um estudante." },
+                        { en: "She is happy today. (She's happy.)", pt: "Ela está feliz hoje." },
+                        { en: "They are from Brazil. (They're from Brazil.)", pt: "Eles são do Brasil." }
+                    ],
+                    quickHint: "• <b>I</b> → am<br>• <b>He / She / It</b> → is<br>• <b>You / We / They</b> → are"
+                },
+                exercises: [
+                    { type: "choice", prompt: "Complete a frase: 'She ___ my English teacher.'", translation: "Ela é minha professora.", options: ["am", "is", "are", "be"], answer: "is", explanation: "Para 'She', 'He' ou 'It', usamos 'is'." },
+                    { type: "choice", prompt: "Complete: 'We ___ ready to start!'", translation: "Nós estamos prontos!", options: ["is", "am", "are", "was"], answer: "are", explanation: "Com o plural 'We', usamos 'are'." },
+                    { type: "order", prompt: "Organize: 'Eu sou muito feliz.'", translation: "Clique nas palavras.", words: ["happy", "I", "very", "am"], answer: "I am very happy", explanation: "Sujeito + To Be + Complemento." },
+                    { type: "choice", prompt: "Qual a contração correta de 'They are'?", translation: "Eles são / estão", options: ["They's", "They'm", "They're", "Their"], answer: "They're", explanation: "They + are vira They're." },
+                    { type: "order", prompt: "Monte: 'Ele é um bom amigo.'", translation: "Organize os blocos.", words: ["a", "is", "friend", "He", "good"], answer: "He is a good friend", explanation: "Adjetivo vem antes do substantivo." }
+                ]
+            },
+            {
+                id: "mod_neg_quest",
+                number: 2,
+                title: "Negação e Perguntas",
+                subtitle: "Not, Do/Does e Inversão",
+                icon: "help-circle",
+                theory: {
+                    title: "Como Negar e Fazer Perguntas",
+                    intro: "Em inglês, perguntas exigem a inversão ou o uso de verbos auxiliares.",
+                    examples: [
+                        { en: "You are tired. → Are you tired?", pt: "Você está cansado?" },
+                        { en: "He is not here. (He isn't here.)", pt: "Ele não está aqui." },
+                        { en: "Do you speak English?", pt: "Você fala inglês?" }
+                    ],
+                    quickHint: "• <b>Com To Be:</b> Inverta para perguntar e use <i>not</i> para negar.<br>• <b>Outros:</b> Use <b>Do / Does</b>."
+                },
+                exercises: [
+                    { type: "choice", prompt: "Transforme em pergunta: 'She is at home.'", translation: "Ela está em casa?", options: ["She is at home?", "Is she at home?", "Does she at home?", "Are she at home?"], answer: "Is she at home?", explanation: "Inverta o To Be no início." },
+                    { type: "choice", prompt: "Complete a negação: 'I ___ like cold coffee.'", translation: "Eu não gosto...", options: ["not", "am not", "don't", "doesn't"], answer: "don't", explanation: "Usamos 'don't' para 'I' no presente." },
+                    { type: "order", prompt: "Monte a pergunta: 'Você fala inglês?'", translation: "Organize as palavras.", words: ["English", "Do", "speak", "you"], answer: "Do you speak English", explanation: "Auxiliar Do + sujeito + verbo." },
+                    { type: "choice", prompt: "Complete: '___ he work here?'", translation: "Ele trabalha aqui?", options: ["Do", "Is", "Does", "Are"], answer: "Does", explanation: "Para 'He'/'She', usamos 'Does'." },
+                    { type: "order", prompt: "Monte: 'Nós não estamos atrasados.'", translation: "Organize.", words: ["late", "are", "We", "not"], answer: "We are not late", explanation: "We + are + not + late." }
+                ]
+            },
+            {
+                id: "mod_connectors",
+                number: 3,
+                title: "Conectivos",
+                subtitle: "And, But, Because, So",
+                icon: "link",
+                theory: {
+                    title: "Conectando Ideias com Naturalidade",
+                    intro: "Conectivos unem frases e dão fluidez.",
+                    examples: [
+                        { en: "I like tea and coffee.", pt: "AND (e) - Adição" },
+                        { en: "I want to go, but I am busy.", pt: "BUT (mas) - Contraste" },
+                        { en: "I study because I love it.", pt: "BECAUSE (porque) - Motivo" },
+                        { en: "It was raining, so I stayed.", pt: "SO (então/por isso) - Consequência" }
+                    ],
+                    quickHint: "• And (e) • But (mas) • Because (porque) • So (então)"
+                },
+                exercises: [
+                    { type: "choice", prompt: "Complete: 'I tried to call you, ___ you didn't answer.'", translation: "Tentei ligar, mas não atendeu.", options: ["because", "so", "but", "and"], answer: "but", explanation: "Contraste: usamos 'but'." },
+                    { type: "choice", prompt: "Complete: 'She is happy ___ she passed.'", translation: "Ela está feliz porque passou.", options: ["but", "because", "so", "or"], answer: "because", explanation: "Causa: 'because'." },
+                    { type: "choice", prompt: "Complete: 'I was hungry, ___ I made a sandwich.'", translation: "Estava com fome, então fiz...", options: ["so", "because", "but", "although"], answer: "so", explanation: "Consequência: 'so'." },
+                    { type: "order", prompt: "Monte: 'Eu gosto de música e filmes.'", translation: "Organize.", words: ["movies", "like", "and", "I", "music"], answer: "I like music and movies", explanation: "Uso de 'and'." },
+                    { type: "order", prompt: "Monte: 'Está frio, então feche a janela.'", translation: "Organize.", words: ["the", "so", "cold,", "close", "It's", "window"], answer: "It's cold, so close the window", explanation: "Causa e consequência." }
+                ]
+            },
+            {
+                id: "mod_ing",
+                number: 4,
+                title: "O Uso do -ING",
+                subtitle: "Ações em Andamento e Regras",
+                icon: "activity",
+                theory: {
+                    title: "Dominando a Terminação -ING",
+                    intro: "O sufixo -ING indica ações acontecendo agora.",
+                    examples: [
+                        { en: "I am learning English now.", pt: "Estou aprendendo agora." },
+                        { en: "make → making", pt: "Terminado em -e perde o 'e'." },
+                        { en: "run → running", pt: "CVC dobra a última letra." }
+                    ],
+                    quickHint: "• Ação agora: To Be + ing<br>• Termina em E: tira o E<br>• CVC curto: dobra consoante"
+                },
+                exercises: [
+                    { type: "choice", prompt: "Complete: 'Listen! Someone is ___ the piano.'", translation: "Alguém está tocando...", options: ["play", "plays", "playing", "played"], answer: "playing", explanation: "Ação em curso: 'playing'." },
+                    { type: "choice", prompt: "Qual a grafia correta de 'make' + -ING?", translation: "Regra do -E", options: ["makeing", "making", "makking", "maksing"], answer: "making", explanation: "Removemos o 'e': making." },
+                    { type: "choice", prompt: "Qual a grafia correta de 'run' + -ING?", translation: "Regra CVC", options: ["runing", "running", "runeing", "runn"], answer: "running", explanation: "Dobramos o 'n': running." },
+                    { type: "order", prompt: "Monte: 'Eles estão assistindo a um filme.'", translation: "Organize.", words: ["a", "watching", "are", "movie", "They"], answer: "They are watching a movie", explanation: "They + are + watching..." },
+                    { type: "order", prompt: "Monte: 'Eu estou estudando agora.'", translation: "Organize.", words: ["now", "studying", "am", "I"], answer: "I am studying now", explanation: "I + am + studying + now." }
+                ]
+            }
+        ];
+
+        const appState = {
+            user: null,
+            profile: {
+                name: "Estudante",
+                email: "",
+                passwordHash: "",
+                points: 0,
+                activitiesCompleted: 0,
+                completedModules: [],
+                theme: "light"
+            },
+            authMode: "register",
+            currentModule: null,
+            currentStep: -1,
+            selectedAnswer: null,
+            orderedWords: [],
+            questionChecked: false,
+            sessionPoints: 0,
+            sessionActivities: 0,
+            unsubscribeProfile: null
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'fluentia-english-app';
+        let db = null;
+        let firebaseReady = false;
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    firebaseReady = true;
+                }
+            } catch (err) {
+                console.error("Erro ao iniciar Firebase:", err);
+            }
+
+            const savedSessionEmail = localStorage.getItem('fluentia_active_session_email');
+            if (savedSessionEmail) {
+                await loginWithAccountKey(savedSessionEmail);
+            } else {
+                showAuthView();
+            }
+        }
+
+        function normalizeAccountId(email) {
+            return email.trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '_');
+        }
+
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password + "_fluentia_salt");
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function getLocalStorageKey(accountId) {
+            return `fluentia_account_${appId}_${accountId}`;
+        }
+
+        function loadLocalAccount(accountId) {
+            try {
+                const raw = localStorage.getItem(getLocalStorageKey(accountId));
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return null;
+        }
+
+        function saveLocalAccount(accountId, profileData) {
+            try {
+                localStorage.setItem(getLocalStorageKey(accountId), JSON.stringify(profileData));
+            } catch (e) {}
+        }
+
+        async function fetchAccountData(accountId) {
+            const localData = loadLocalAccount(accountId);
+            if (firebaseReady && db) {
+                try {
+                    const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', accountId);
+                    const snap = await getDoc(accountRef);
+                    if (snap.exists()) {
+                        const cloudData = snap.data();
+                        saveLocalAccount(accountId, cloudData);
+                        return cloudData;
+                    }
+                } catch (e) {}
+            }
+            return localData;
+        }
+
+        async function loginWithAccountKey(accountId) {
+            if (appState.unsubscribeProfile) {
+                appState.unsubscribeProfile();
+                appState.unsubscribeProfile = null;
+            }
+
+            const accountData = await fetchAccountData(accountId);
+            if (!accountData) {
+                localStorage.removeItem('fluentia_active_session_email');
+                showAuthView();
+                return false;
+            }
+
+            appState.user = { uid: accountId, email: accountData.email };
+            appState.profile = {
+                name: accountData.name || "Estudante",
+                email: accountData.email || accountId,
+                passwordHash: accountData.passwordHash || "",
+                points: Number(accountData.points || 0),
+                activitiesCompleted: Number(accountData.activitiesCompleted || 0),
+                completedModules: Array.isArray(accountData.completedModules) ? accountData.completedModules : [],
+                theme: accountData.theme || "light"
+            };
+
+            localStorage.setItem('fluentia_active_session_email', accountId);
+            applyTheme(appState.profile.theme, false);
+            updateUIStats();
+            renderModulesGrid();
+            showAppView();
+
+            if (firebaseReady && db) {
+                const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', accountId);
+                setSyncStatus("Sincronizado");
+
+                appState.unsubscribeProfile = onSnapshot(
+                    accountRef,
+                    (docSnap) => {
+                        if (docSnap.exists()) {
+                            const data = docSnap.data();
+                            appState.profile = {
+                                name: data.name || appState.profile.name,
+                                email: data.email || appState.profile.email,
+                                passwordHash: data.passwordHash || appState.profile.passwordHash,
+                                points: Number(data.points || 0),
+                                activitiesCompleted: Number(data.activitiesCompleted || 0),
+                                completedModules: Array.isArray(data.completedModules) ? data.completedModules : [],
+                                theme: data.theme || "light"
+                            };
+                            saveLocalAccount(accountId, appState.profile);
+                            applyTheme(appState.profile.theme, false);
+                            updateUIStats();
+                            renderModulesGrid();
+                        }
+                        setSyncStatus("Sincronizado");
+                    },
+                    () => { setSyncStatus("Modo Local Ativo"); }
+                );
+            } else {
+                setSyncStatus("Modo Local Ativo");
+            }
+
+            return true;
+        }
+
+        async function saveProgressToDatabase(updates) {
+            Object.assign(appState.profile, updates);
+            updateUIStats();
+            renderModulesGrid();
+
+            if (!appState.user) return;
+            const accountId = appState.user.uid;
+            saveLocalAccount(accountId, appState.profile);
+
+            if (!firebaseReady || !db) {
+                setSyncStatus("Modo Local Ativo");
+                return;
+            }
+
+            setSyncStatus("Salvando...");
+            try {
+                const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', accountId);
+                await setDoc(accountRef, {
+                    ...appState.profile,
+                    ...updates,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                setSyncStatus("Sincronizado");
+            } catch (error) {
+                setSyncStatus("Modo Local Ativo");
+            }
+        }
+
+        function setSyncStatus(text) {
+            const el = document.getElementById('sync-status');
+            if (!el) return;
+            const dotColor = text.includes("Sincronizado") || text.includes("Local") ? "bg-emerald-500" : "bg-purple-500";
+            el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotColor} inline-block"></span> ${text}`;
+        }
+
+        function applyTheme(theme, persist = true) {
+            const html = document.documentElement;
+            const authLabel = document.getElementById('auth-theme-label');
+            if (theme === 'dark') {
+                html.classList.add('dark');
+                if (authLabel) authLabel.textContent = "Modo Claro";
+            } else {
+                html.classList.remove('dark');
+                if (authLabel) authLabel.textContent = "Modo Escuro";
+            }
+            try { lucide.createIcons(); } catch(e) {}
+
+            if (persist && appState.user) {
+                saveProgressToDatabase({ theme });
+            }
+        }
+
+        window.toggleTheme = function () {
+            const isDark = document.documentElement.classList.contains('dark');
+            applyTheme(isDark ? 'light' : 'dark', true);
+        };
+
+        window.switchAuthMode = function (mode) {
+            appState.authMode = mode;
+            const tabReg = document.getElementById('tab-register');
+            const tabLog = document.getElementById('tab-login');
+            const nameField = document.getElementById('field-name-wrapper');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            hideAuthError();
+
+            if (mode === 'register') {
+                tabReg.className = "py-2 text-sm font-semibold rounded-lg bg-white dark:bg-zinc-900 text-gray-900 dark:text-white shadow-sm transition";
+                tabLog.className = "py-2 text-sm font-semibold rounded-lg text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white transition";
+                nameField.classList.remove('hidden');
+                submitBtn.querySelector('span').textContent = "Criar Perfil e Começar";
+            } else {
+                tabLog.className = "py-2 text-sm font-semibold rounded-lg bg-white dark:bg-zinc-900 text-gray-900 dark:text-white shadow-sm transition";
+                tabReg.className = "py-2 text-sm font-semibold rounded-lg text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white transition";
+                nameField.classList.add('hidden');
+                submitBtn.querySelector('span').textContent = "Entrar na Conta";
+            }
+        };
+
+        function showAuthError(msg) {
+            const box = document.getElementById('auth-error');
+            document.getElementById('auth-error-text').textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function hideAuthError() {
+            document.getElementById('auth-error').classList.add('hidden');
+        }
+
+        window.handleAuthSubmit = async function (e) {
+            e.preventDefault();
+            hideAuthError();
+
+            const name = document.getElementById('input-name').value.trim();
+            const email = document.getElementById('input-email').value.trim().toLowerCase();
+            const password = document.getElementById('input-password').value;
+            const btn = document.getElementById('auth-submit-btn');
+
+            if (appState.authMode === 'register' && !name) {
+                showAuthError("Por favor, digite seu nome.");
+                return;
+            }
+
+            btn.disabled = true;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<span>Conectando...</span>`;
+
+            try {
+                const accountId = normalizeAccountId(email);
+                const passwordHash = await hashPassword(password);
+                const existingAccount = await fetchAccountData(accountId);
+
+                if (appState.authMode === 'register') {
+                    if (existingAccount) {
+                        showAuthError("Este e-mail já está cadastrado. Clique em 'Já tenho conta'.");
+                        return;
+                    }
+
+                    const newAccount = {
+                        name,
+                        email,
+                        passwordHash,
+                        points: 0,
+                        activitiesCompleted: 0,
+                        completedModules: [],
+                        theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+                        createdAt: new Date().toISOString()
+                    };
+
+                    saveLocalAccount(accountId, newAccount);
+                    if (firebaseReady && db) {
+                        try {
+                            const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', accountId);
+                            await setDoc(accountRef, newAccount);
+                        } catch (err) {
+                            console.error("Erro Firestore ao criar conta:", err);
+                            showToast("Aviso: Libere as regras do Firestore no painel do Firebase!", "info");
+                        }
+                    }
+
+                    await loginWithAccountKey(accountId);
+                    showToast("Perfil criado com sucesso!", "success");
+                } else {
+                    if (!existingAccount) {
+                        showAuthError("Conta não encontrada com este e-mail.");
+                        return;
+                    }
+                    if (existingAccount.passwordHash && existingAccount.passwordHash !== passwordHash) {
+                        showAuthError("Senha incorreta.");
+                        return;
+                    }
+
+                    await loginWithAccountKey(accountId);
+                    showToast(`Bem-vindo de volta, ${existingAccount.name}!`, "success");
+                }
+            } catch (error) {
+                showAuthError("Erro ao autenticar. Tente novamente.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                try { lucide.createIcons(); } catch(e) {}
+            }
+        };
+
+        window.handleGuestLogin = async function () {
+            hideAuthError();
+            try {
+                let guestId = localStorage.getItem('fluentia_guest_account_id');
+                if (!guestId) {
+                    guestId = `guest_${crypto.randomUUID().slice(0, 8)}`;
+                    localStorage.setItem('fluentia_guest_account_id', guestId);
+                }
+
+                const existingGuest = await fetchAccountData(guestId);
+                if (!existingGuest) {
+                    const guestProfile = {
+                        name: "Visitante",
+                        email: "visitante@fluentia.app",
+                        passwordHash: "",
+                        points: 0,
+                        activitiesCompleted: 0,
+                        completedModules: [],
+                        theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+                        createdAt: new Date().toISOString()
+                    };
+                    saveLocalAccount(guestId, guestProfile);
+                    if (firebaseReady && db) {
+                        try {
+                            const accountRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', guestId);
+                            await setDoc(accountRef, guestProfile);
+                        } catch (e) {
+                            console.error("Erro Firestore visitante:", e);
+                        }
+                    }
+
+                    await loginWithAccountKey(guestId);
+                    showToast("Modo Visitante conectado!", "success");
+                } else {
+                    await loginWithAccountKey(guestId);
+                    showToast("Modo Visitante conectado!", "success");
+                }
+            } catch (err) {
+                showAuthError("Erro ao iniciar sessão visitante.");
+            }
+        };
+
+        window.handleLogout = async function () {
+            closeProfileModal();
+            if (appState.unsubscribeProfile) {
+                appState.unsubscribeProfile();
+                appState.unsubscribeProfile = null;
+            }
+            localStorage.removeItem('fluentia_active_session_email');
+            appState.user = null;
+            document.getElementById('input-password').value = '';
+            showAuthView();
+            showToast("Você saiu da conta.", "info");
+        };
+
+        function showAuthView() {
+            document.getElementById('auth-view').classList.remove('hidden');
+            document.getElementById('auth-view').classList.add('flex');
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('flex');
+            try { lucide.createIcons(); } catch(e) {}
+        }
+
+        function showAppView() {
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('auth-view').classList.remove('flex');
+            document.getElementById('app-view').classList.remove('hidden');
+            document.getElementById('app-view').classList.add('flex');
+            updateUIStats();
+            renderModulesGrid();
+            try { lucide.createIcons(); } catch(e) {}
+        }
+
+        function updateUIStats() {
+            const { name, email, points, activitiesCompleted, completedModules } = appState.profile;
+            const firstLetter = (name || "U").charAt(0).toUpperCase();
+
+            document.getElementById('header-points').textContent = points;
+            document.getElementById('header-activities').textContent = activitiesCompleted;
+            document.getElementById('header-avatar').textContent = firstLetter;
+            document.getElementById('dashboard-username').textContent = name;
+
+            document.getElementById('modal-avatar').textContent = firstLetter;
+            document.getElementById('modal-user-name').textContent = name;
+            document.getElementById('modal-user-email').textContent = email || "Conta Sincronizada";
+            document.getElementById('modal-points').textContent = `${points} pts`;
+            document.getElementById('modal-activities').textContent = activitiesCompleted;
+
+            const uniqueDone = new Set(completedModules).size;
+            const pct = Math.round((uniqueDone / MODULES_DATA.length) * 100);
+            document.getElementById('overall-progress-text').textContent = `${uniqueDone} de ${MODULES_DATA.length} módulos`;
+            document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+        }
+
+        function renderModulesGrid() {
+            const grid = document.getElementById('modules-grid');
+            if (!grid) return;
+
+            grid.innerHTML = MODULES_DATA.map((mod) => {
+                const isCompleted = appState.profile.completedModules.includes(mod.id);
+                return `
+                    <div onclick="openModule('${mod.id}')" class="group cursor-pointer rounded-3xl p-6 bg-gray-50/90 dark:bg-zinc-900 border ${isCompleted ? 'border-purple-500/40' : 'border-gray-200/80 dark:border-zinc-800'} hover:border-purple-600 transition-all duration-200 flex flex-col justify-between shadow-2xs hover:shadow-md">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-950 border border-gray-200/80 dark:border-zinc-800 text-gray-500 dark:text-zinc-400">
+                                    Módulo 0${mod.number}
+                                </span>
+                                ${isCompleted
+                                    ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 rounded-full"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Concluído</span>`
+                                    : `<span class="inline-flex items-center gap-1 text-xs font-semibold text-purple-600 dark:text-purple-400">+150 pts <i data-lucide="sparkles" class="w-3.5 h-3.5"></i></span>`
+                                }
+                            </div>
+                            <div class="flex items-start gap-3.5 mb-3">
+                                <div class="w-11 h-11 rounded-2xl bg-purple-600/10 dark:bg-purple-400/15 text-purple-600 dark:text-purple-400 group-hover:bg-purple-600 group-hover:text-white transition flex items-center justify-center shrink-0">
+                                    <i data-lucide="${mod.icon}" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-lg group-hover:text-purple-600 dark:group-hover:text-purple-400 transition">${mod.title}</h3>
+                                    <p class="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 mt-0.5">${mod.subtitle}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-gray-200/60 dark:border-zinc-800/80 flex items-center justify-between text-xs font-semibold">
+                            <span class="text-gray-400 dark:text-zinc-500">Teoria + 5 exercícios</span>
+                            <span class="text-purple-600 dark:text-purple-400 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                ${isCompleted ? 'Praticar novamente' : 'Iniciar módulo'} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            try { lucide.createIcons(); } catch(e) {}
+        }
+
+        window.openModule = function (moduleId) {
+            const mod = MODULES_DATA.find(m => m.id === moduleId);
+            if (!mod) return;
+
+            appState.currentModule = mod;
+            appState.currentStep = -1;
+            appState.sessionPoints = 0;
+            appState.sessionActivities = 0;
+
+            document.getElementById('dashboard-section').classList.add('hidden');
+            document.getElementById('lesson-section').classList.remove('hidden');
+            document.getElementById('lesson-section').classList.add('flex');
+
+            document.getElementById('lesson-module-badge').textContent = `Módulo ${mod.number}: ${mod.title}`;
+            document.getElementById('quick-hint-content').innerHTML = mod.theory.quickHint;
+            document.getElementById('quick-hint-drawer').classList.add('hidden');
+
+            renderTheoryStep();
+        };
+
+        function renderTheoryStep() {
+            const mod = appState.currentModule;
+            document.getElementById('lesson-step-counter').textContent = "Guia Inicial";
+            document.getElementById('lesson-progress-bar').style.width = "10%";
+
+            document.getElementById('theory-card').classList.remove('hidden');
+            document.getElementById('exercise-card').classList.add('hidden');
+            document.getElementById('completion-card').classList.add('hidden');
+            document.getElementById('exercise-footer').classList.add('hidden');
+
+            document.getElementById('theory-title').textContent = mod.theory.title;
+            document.getElementById('theory-intro').textContent = mod.theory.intro;
+
+            document.getElementById('theory-examples').innerHTML = mod.theory.examples.map(ex => `
+                <div class="p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-gray-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <span class="font-semibold text-sm text-purple-700 dark:text-purple-400">${ex.en}</span>
+                    <span class="text-xs text-gray-500 dark:text-zinc-400">${ex.pt}</span>
+                </div>
+            `).join('');
+
+            try { lucide.createIcons(); } catch(e) {}
+        }
+
+        window.startExercises = function () {
+            appState.currentStep = 0;
+            renderCurrentExercise();
+        };
+
+        function renderCurrentExercise() {
+            const mod = appState.currentModule;
+            const total = mod.exercises.length;
+            const idx = appState.currentStep;
+            const q = mod.exercises[idx];
+
+            appState.selectedAnswer = null;
+            appState.orderedWords = [];
+            appState.questionChecked = false;
+
+            const progressPct = Math.round(((idx + 1) / (total + 1)) * 100);
+            document.getElementById('lesson-step-counter').textContent = `Atividade ${idx + 1} de ${total}`;
+            document.getElementById('lesson-progress-bar').style.width = `${progressPct}%`;
+
+            document.getElementById('theory-card').classList.add('hidden');
+            document.getElementById('completion-card').classList.add('hidden');
+            document.getElementById('exercise-card').classList.remove('hidden');
+            document.getElementById('exercise-footer').classList.remove('hidden');
+
+            document.getElementById('feedback-banner').classList.add('hidden');
+            document.getElementById('btn-retry').classList.add('hidden');
+            document.getElementById('btn-next').classList.add('hidden');
+            const btnCheck = document.getElementById('btn-check');
+            btnCheck.classList.remove('hidden');
+            btnCheck.disabled = true;
+
+            document.getElementById('exercise-type-label').textContent = q.type === 'choice' ? 'Escolha a opção correta' : 'Organize a frase';
+            document.getElementById('exercise-prompt').textContent = q.prompt;
+            document.getElementById('exercise-translation').textContent = q.translation;
+
+            const inputArea = document.getElementById('exercise-input-area');
+
+            if (q.type === 'choice') {
+                inputArea.innerHTML = q.options.map((opt, i) => `
+                    <button type="button" onclick="selectChoiceOption('${opt.replace(/'/g, "\\'")}', this)" class="choice-btn w-full text-left p-4 rounded-2xl bg-gray-50 dark:bg-zinc-900 border-2 border-gray-200/80 dark:border-zinc-800 hover:border-purple-500 transition flex items-center justify-between group">
+                        <div class="flex items-center gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-700 text-xs font-bold flex items-center justify-center text-gray-500">${i + 1}</span>
+                            <span class="font-medium text-sm sm:text-base">${opt}</span>
+                        </div>
+                    </button>
+                `).join('');
+            } else if (q.type === 'order') {
+                inputArea.innerHTML = `
+                    <div id="sentence-dropzone" class="min-h-[64px] p-3.5 rounded-2xl bg-gray-50 dark:bg-zinc-900 border-2 border-dashed border-gray-300 dark:border-zinc-700 flex flex-wrap items-center gap-2 mb-4">
+                        <span class="text-xs text-gray-400 select-none">Clique nas palavras abaixo para montar a frase...</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        ${q.words.map((w, i) => `
+                            <button type="button" id="word-chip-${i}" onclick="toggleWordChip(${i}, '${w.replace(/'/g, "\\'")}')" class="px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-700 hover:border-purple-500 font-semibold text-sm transition active:scale-95">
+                                ${w}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="pt-2">
+                        <button type="button" onclick="clearOrderedWords()" class="text-xs font-medium text-gray-400 hover:text-purple-600 flex items-center gap-1">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Limpar seleção
+                        </button>
+                    </div>
+                `;
+            }
+
+            try { lucide.createIcons(); } catch(e) {}
+        }
+
+        window.selectChoiceOption = function (value, btnEl) {
+            if (appState.questionChecked) return;
+            appState.selectedAnswer = value;
+
+            document.querySelectorAll('.choice-btn').forEach(b => {
+                b.classList.remove('border-purple-600', 'bg-purple-50/60', 'dark:bg-purple-950/40', 'dark:border-purple-500');
+                b.classList.add('border-gray-200/80', 'dark:border-zinc-800');
+            });
+
+            btnEl.classList.remove('border-gray-200/80', 'dark:border-zinc-800');
+            btnEl.classList.add('border-purple-600', 'bg-purple-50/60', 'dark:bg-purple-950/40', 'dark:border-purple-500');
+            document.getElementById('btn-check').disabled = false;
+        };
+
+        window.toggleWordChip = function (index, word) {
+            if (appState.questionChecked) return;
+            const existingIdx = appState.orderedWords.findIndex(item => item.index === index);
+            const chipEl = document.getElementById(`word-chip-${index}`);
+
+            if (existingIdx > -1) {
+                appState.orderedWords.splice(existingIdx, 1);
+                chipEl.classList.remove('opacity-30', 'pointer-events-none');
+            } else {
+                appState.orderedWords.push({ index, word });
+                chipEl.classList.add('opacity-30', 'pointer-events-none');
+            }
+            renderDropzone();
+        };
+
+        window.removeOrderedWord = function (index) {
+            if (appState.questionChecked) return;
+            const existingIdx = appState.orderedWords.findIndex(item => item.index === index);
+            if (existingIdx > -1) {
+                appState.orderedWords.splice(existingIdx, 1);
+                const chipEl = document.getElementById(`word-chip-${index}`);
+                if (chipEl) chipEl.classList.remove('opacity-30', 'pointer-events-none');
+                renderDropzone();
+            }
+        };
+
+        window.clearOrderedWords = function () {
+            if (appState.questionChecked) return;
+            appState.orderedWords = [];
+            document.querySelectorAll('[id^="word-chip-"]').forEach(el => el.classList.remove('opacity-30', 'pointer-events-none'));
+            renderDropzone();
+        };
+
+        function renderDropzone() {
+            const zone = document.getElementById('sentence-dropzone');
+            if (!zone) return;
+
+            if (appState.orderedWords.length === 0) {
+                zone.innerHTML = `<span class="text-xs text-gray-400 select-none">Clique nas palavras abaixo para montar a frase...</span>`;
+                document.getElementById('btn-check').disabled = true;
+            } else {
+                zone.innerHTML = appState.orderedWords.map(item => `
+                    <button type="button" onclick="removeOrderedWord(${item.index})" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white font-semibold text-sm hover:bg-purple-700 transition">
+                        ${item.word}
+                    </button>
+                `).join('');
+                document.getElementById('btn-check').disabled = false;
+            }
+        }
+
+        window.checkAnswer = async function () {
+            if (appState.questionChecked) return;
+
+            const q = appState.currentModule.exercises[appState.currentStep];
+            let userResponse = "";
+
+            if (q.type === 'choice') userResponse = appState.selectedAnswer || "";
+            else if (q.type === 'order') userResponse = appState.orderedWords.map(w => w.word).join(" ");
+
+            if (!userResponse) return;
+
+            appState.questionChecked = true;
+            const isCorrect = userResponse.trim().toLowerCase() === q.answer.trim().toLowerCase();
+
+            const banner = document.getElementById('feedback-banner');
+            const iconBox = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+
+            banner.className = "mb-4 p-4 rounded-2xl border transition-all animate-slide-up";
+            document.getElementById('btn-check').classList.add('hidden');
+            document.getElementById('btn-next').classList.remove('hidden');
+
+            if (isCorrect) {
+                banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'dark:bg-emerald-950/40', 'dark:border-emerald-800/60', 'dark:text-emerald-200');
+                iconBox.className = "p-1.5 rounded-xl shrink-0 mt-0.5 bg-emerald-500 text-white";
+                iconBox.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i>`;
+                titleEl.textContent = "Mandou bem! +20 pontos";
+                expEl.textContent = q.explanation;
+
+                appState.sessionPoints += 20;
+                appState.sessionActivities += 1;
+
+                await saveProgressToDatabase({
+                    points: appState.profile.points + 20,
+                    activitiesCompleted: appState.profile.activitiesCompleted + 1
+                });
+            } else {
+                banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900', 'dark:bg-amber-950/40', 'dark:border-amber-800/60', 'dark:text-amber-200');
+                iconBox.className = "p-1.5 rounded-xl shrink-0 mt-0.5 bg-amber-500 text-white";
+                iconBox.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i>`;
+                titleEl.textContent = `Quase lá! Resposta esperada: "${q.answer}"`;
+                expEl.textContent = q.explanation;
+                document.getElementById('btn-retry').classList.remove('hidden');
+            }
+
+            try { lucide.createIcons(); } catch(e) {}
+        };
+
+        window.retryCurrentQuestion = function () {
+            renderCurrentExercise();
+        };
+
+        window.nextQuestion = async function () {
+            const total = appState.currentModule.exercises.length;
+            if (appState.currentStep + 1 < total) {
+                appState.currentStep += 1;
+                renderCurrentExercise();
+            } else {
+                await finishModule();
+            }
+        };
+
+        async function finishModule() {
+            const mod = appState.currentModule;
+            document.getElementById('lesson-step-counter').textContent = "Concluído!";
+            document.getElementById('lesson-progress-bar').style.width = "100%";
+
+            document.getElementById('exercise-card').classList.add('hidden');
+            document.getElementById('exercise-footer').classList.add('hidden');
+            document.getElementById('completion-card').classList.remove('hidden');
+
+            const bonusPoints = 50;
+            appState.sessionPoints += bonusPoints;
+
+            document.getElementById('summary-points').textContent = `+${appState.sessionPoints}`;
+            document.getElementById('summary-activities').textContent = `+${appState.sessionActivities}`;
+
+            const updatedModules = Array.from(new Set([...appState.profile.completedModules, mod.id]));
+
+            await saveProgressToDatabase({
+                points: appState.profile.points + bonusPoints,
+                completedModules: updatedModules
+            });
+
+            try { lucide.createIcons(); } catch(e) {}
+        }
+
+        window.toggleQuickHint = function () {
+            document.getElementById('quick-hint-drawer').classList.toggle('hidden');
+        };
+
+        window.navigateToDashboard = function () {
+            document.getElementById('lesson-section').classList.add('hidden');
+            document.getElementById('lesson-section').classList.remove('flex');
+            document.getElementById('dashboard-section').classList.remove('hidden');
+            appState.currentModule = null;
+            renderModulesGrid();
+            updateUIStats();
+        };
+
+        window.confirmExitLesson = function () {
+            if (appState.currentStep === -1 || !document.getElementById('completion-card').classList.contains('hidden')) {
+                navigateToDashboard();
+                return;
+            }
+            document.getElementById('exit-confirm-modal').classList.remove('hidden');
+        };
+
+        window.closeExitConfirmModal = function () {
+            document.getElementById('exit-confirm-modal').classList.add('hidden');
+        };
+
+        window.executeExitLesson = function () {
+            closeExitConfirmModal();
+            navigateToDashboard();
+        };
+
+        window.openHelpModal = function () { document.getElementById('help-modal').classList.remove('hidden'); try { lucide.createIcons(); } catch(e) {} };
+        window.closeHelpModal = function () { document.getElementById('help-modal').classList.add('hidden'); };
+        window.openProfileModal = function () { updateUIStats(); document.getElementById('profile-modal').classList.remove('hidden'); try { lucide.createIcons(); } catch(e) {} };
+        window.closeProfileModal = function () { document.getElementById('profile-modal').classList.add('hidden'); };
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = "pointer-events-auto p-3.5 rounded-2xl bg-gray-900 dark:bg-zinc-800 text-white text-xs sm:text-sm font-medium shadow-lg border border-gray-800 dark:border-zinc-700 flex items-center gap-2.5 animate-slide-up";
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : 'bg-purple-400'} shrink-0"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeHelpModal();
+                closeProfileModal();
+                closeExitConfirmModal();
+                return;
+            }
+            if (!appState.currentModule || appState.currentStep < 0) return;
+            if (!document.getElementById('completion-card').classList.contains('hidden')) return;
+
+            const q = appState.currentModule.exercises[appState.currentStep];
+            if (q && q.type === 'choice' && !appState.questionChecked && ['1', '2', '3', '4'].includes(e.key)) {
+                const index = parseInt(e.key, 10) - 1;
+                const buttons = document.querySelectorAll('.choice-btn');
+                if (buttons[index]) buttons[index].click();
+            }
+
+            if (e.key === 'Enter') {
+                const btnCheck = document.getElementById('btn-check');
+                const btnNext = document.getElementById('btn-next');
+                if (!btnCheck.classList.contains('hidden') && !btnCheck.disabled) {
+                    e.preventDefault();
+                    btnCheck.click();
+                } else if (!btnNext.classList.contains('hidden')) {
+                    e.preventDefault();
+                    btnNext.click();
+                }
+            }
+        });
+
+        try { lucide.createIcons(); } catch(e) {}
+        initFirebase();
+    </script>
+</body>
+</html>
